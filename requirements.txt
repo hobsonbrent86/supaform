@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+pillow
+google-cloud-documentai
+pdf2image
+opencv-python
+supabase
+python-dotenv
+email-validator
+openai
+numpy
+
