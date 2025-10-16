@@ -56,3 +56,4 @@ Check the terminal output - the new logging will show exactly what's happening a
 
 The error messages will be much more detailed now!
 
+

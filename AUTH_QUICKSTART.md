@@ -166,3 +166,4 @@ Run migration 001 first: `migrations/001_create_tables.sql`
 
 **Done!** Your app now has enterprise-grade authentication. 🎉
 
+

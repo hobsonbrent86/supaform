@@ -347,6 +347,212 @@
         .success.show {
             display: block;
         }
+
+        /* Tier Selector */
+        .tier-selector {
+            margin-bottom: 30px;
+        }
+
+        .tier-selector-label {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .tier-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tier-card {
+            position: relative;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .tier-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tier-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .tier-card.template {
+            border-color: #28a745;
+        }
+
+        .tier-card.template.selected {
+            border-color: #28a745;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.05) 0%, rgba(40, 167, 69, 0.1) 100%);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.2);
+        }
+
+        .tier-card.premium {
+            border-color: #ffc107;
+        }
+
+        .tier-card.premium.selected {
+            border-color: #ffc107;
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.05) 0%, rgba(255, 193, 7, 0.1) 100%);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.2);
+        }
+
+        .tier-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            background: #28a745;
+            color: white;
+        }
+
+        .tier-badge.best {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .tier-badge.premium {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .tier-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .tier-coverage {
+            font-size: 0.95em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .tier-cost {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .tier-cost.free {
+            color: #28a745;
+        }
+
+        .tier-cost.premium {
+            color: #ffc107;
+        }
+
+        .tier-description {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .tier-check {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .tier-card.selected .tier-check {
+            display: flex;
+        }
+
+        /* Tier Results */
+        .tier-results {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .tier-results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tier-results-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tier-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .tier-stat:last-child {
+            border-bottom: none;
+        }
+
+        .tier-stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .tier-stat-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .tier-upgrade-prompt {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .tier-upgrade-prompt button {
+            background: white;
+            color: #ff9800;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .tier-upgrade-prompt button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
     </style>
 </head>
 <body>
@@ -365,6 +571,7 @@
             </div>
             <div style="display: flex; gap: 10px;">
                 <a href="/static/profile.html" style="padding: 8px 20px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em; text-decoration: none; display: inline-block; transition: all 0.3s ease;">👤 Profile</a>
+                <a href="/static/templates.html" style="padding: 8px 20px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em; text-decoration: none; display: inline-block; transition: all 0.3s ease;">📋 Templates</a>
                 <button class="logout-btn" id="logoutBtn">Logout</button>
             </div>
         </div>
@@ -412,6 +619,51 @@
 
         <!-- App Section (form upload) -->
         <div class="app-section" id="appSection">
+            <!-- Tier Selector -->
+            <div class="tier-selector">
+                <label class="tier-selector-label">🎯 Choose Filling Tier:</label>
+                <div class="tier-options">
+                    <!-- Auto Tier -->
+                    <div class="tier-card selected" data-tier="auto">
+                        <div class="tier-check">✓</div>
+                        <div class="tier-badge best">BEST</div>
+                        <div class="tier-name">🤖 Auto</div>
+                        <div class="tier-coverage">Smart Selection</div>
+                        <div class="tier-cost free">FREE</div>
+                        <div class="tier-description">Automatically picks the best tier for your form</div>
+                    </div>
+
+                    <!-- Free Tier -->
+                    <div class="tier-card" data-tier="free">
+                        <div class="tier-check">✓</div>
+                        <div class="tier-name">🆓 Free</div>
+                        <div class="tier-coverage">~94% Coverage</div>
+                        <div class="tier-cost free">FREE</div>
+                        <div class="tier-description">Pattern matching for most forms</div>
+                    </div>
+
+                    <!-- Premium Tier -->
+                    <div class="tier-card premium" data-tier="premium">
+                        <div class="tier-check">✓</div>
+                        <div class="tier-badge premium">PREMIUM</div>
+                        <div class="tier-name">💎 Premium</div>
+                        <div class="tier-coverage">97-99% Coverage</div>
+                        <div class="tier-cost premium">~$0.20</div>
+                        <div class="tier-description">AI Vision for near-perfect accuracy</div>
+                    </div>
+
+                    <!-- Template Tier -->
+                    <div class="tier-card template" data-tier="template">
+                        <div class="tier-check">✓</div>
+                        <div class="tier-badge">PERFECT</div>
+                        <div class="tier-name">📋 Template</div>
+                        <div class="tier-coverage">100% Coverage</div>
+                        <div class="tier-cost free">FREE</div>
+                        <div class="tier-description">For known forms (I-130, etc.)</div>
+                    </div>
+                </div>
+            </div>
+
             <div class="upload-section">
                 <div class="file-input-wrapper">
                     <label for="formUpload" class="file-input-label">
@@ -432,6 +684,33 @@
             <div class="result-section" id="resultSection">
                 <h2 style="text-align: center; margin-bottom: 20px; color: #333;">✅ Filled Form</h2>
                 <img id="resultImage" alt="Filled form will appear here">
+            </div>
+
+            <!-- Tier Results -->
+            <div class="tier-results" id="tierResults">
+                <div class="tier-results-title">
+                    <span>📊 Filling Results</span>
+                </div>
+                <div class="tier-stat">
+                    <span class="tier-stat-label">Tier Used:</span>
+                    <span class="tier-stat-value" id="resultTierUsed">-</span>
+                </div>
+                <div class="tier-stat">
+                    <span class="tier-stat-label">Coverage:</span>
+                    <span class="tier-stat-value" id="resultCoverage">-</span>
+                </div>
+                <div class="tier-stat">
+                    <span class="tier-stat-label">Fields Filled:</span>
+                    <span class="tier-stat-value" id="resultFieldsFilled">-</span>
+                </div>
+                <div class="tier-stat">
+                    <span class="tier-stat-label">Cost:</span>
+                    <span class="tier-stat-value" id="resultCost">-</span>
+                </div>
+                <div id="upgradePrompt" class="tier-upgrade-prompt" style="display: none;">
+                    <div id="upgradeMessage">Upgrade available!</div>
+                    <button id="upgradeBtn">Upgrade Now</button>
+                </div>
             </div>
         </div>
     </div>

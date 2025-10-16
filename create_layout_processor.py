@@ -49,3 +49,4 @@ if __name__ == "__main__":
     print(f"🚀 Creating Layout Parser for project: {PROJECT_ID}\n")
     create_layout_processor(PROJECT_ID, LOCATION, PROCESSOR_DISPLAY_NAME)
 
+

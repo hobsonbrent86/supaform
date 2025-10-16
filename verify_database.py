@@ -38,3 +38,4 @@ except Exception as e:
     print("  - SUPABASE_URL is correct")
     print("  - SUPABASE_SERVICE_ROLE_KEY is correct")
 
+

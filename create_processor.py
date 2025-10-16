@@ -60,3 +60,4 @@ if __name__ == "__main__":
     print(f"🚀 Creating Document AI processor for project: {PROJECT_ID}\n")
     create_processor(PROJECT_ID, LOCATION, PROCESSOR_DISPLAY_NAME)
 
+

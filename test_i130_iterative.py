@@ -74,3 +74,4 @@ if __name__ == "__main__":
         print(f"✅ TEST COMPLETE: {result['total_fields']} fields detected")
         print(f"{'=' * 80}")
 
+

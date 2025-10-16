@@ -492,3 +492,4 @@ Configure in Supabase Dashboard > Authentication > Settings:
 
 **Need Help?** Check the troubleshooting section or refer to the [Supabase Auth Documentation](https://supabase.com/docs/guides/auth).
 
+

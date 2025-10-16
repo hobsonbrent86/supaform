@@ -181,7 +181,7 @@ class FieldMapperService:
         self,
         normalized_label: str,
         fields: List[Dict[str, Any]],
-        threshold: float = 0.7
+        threshold: float = 0.85  # Increased from 0.7 to reduce false positives
     ) -> Optional[FieldMapping]:
         """
         Try fuzzy matching (substring, contains, etc).
@@ -207,7 +207,12 @@ class FieldMapperService:
                 if normalized_label in alias_lower or alias_lower in normalized_label:
                     # Calculate confidence based on length similarity
                     len_ratio = min(len(normalized_label), len(alias_lower)) / max(len(normalized_label), len(alias_lower))
-                    confidence = 0.7 + (0.2 * len_ratio)  # 0.7-0.9 range
+                    
+                    # More strict: require at least 60% length match
+                    if len_ratio < 0.6:
+                        continue
+                    
+                    confidence = 0.7 + (0.3 * len_ratio)  # 0.7-1.0 range
                     
                     if confidence > best_confidence:
                         best_confidence = confidence

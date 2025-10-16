@@ -374,3 +374,4 @@ For issues and questions:
 
 **Made with ❤️ using FastAPI, Supabase, and Google Cloud AI**
 
+

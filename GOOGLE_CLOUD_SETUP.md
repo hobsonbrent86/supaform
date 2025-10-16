@@ -188,3 +188,4 @@ gcloud auth list
 5. Rotate keys regularly
 6. Use least-privilege IAM roles
 
+

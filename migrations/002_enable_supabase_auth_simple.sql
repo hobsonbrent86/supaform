@@ -33,3 +33,4 @@ GRANT SELECT ON auth.users TO postgres, authenticated, service_role;
 COMMENT ON FUNCTION public.handle_new_user() IS 'Automatically creates a user record in public.users when a new auth user signs up';
 COMMENT ON TRIGGER on_auth_user_created ON auth.users IS 'Triggers handle_new_user() function on new user signup';
 
+

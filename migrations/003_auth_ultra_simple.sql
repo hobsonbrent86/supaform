@@ -33,3 +33,4 @@ CREATE TRIGGER on_auth_user_created
 
 -- That's it! Test by signing up a user via the API
 
+

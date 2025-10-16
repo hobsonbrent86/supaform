@@ -160,3 +160,4 @@ Check the Supabase documentation:
 - [Row Level Security](https://supabase.com/docs/guides/auth/row-level-security)
 - [Python Client](https://supabase.com/docs/reference/python/introduction)
 
+

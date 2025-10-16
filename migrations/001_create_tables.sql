@@ -97,3 +97,4 @@ CREATE POLICY "Users can update their own info" ON user_info
 CREATE POLICY "Users can delete their own info" ON user_info
     FOR DELETE USING (auth.uid() = user_id);
 
+

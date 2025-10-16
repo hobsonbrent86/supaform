@@ -12,3 +12,4 @@ ORDER BY table_name;
 
 -- This should return 3 rows. If it returns 0 rows, migration 001 wasn't run!
 
+

@@ -4,10 +4,12 @@ python-multipart
 pillow
 google-cloud-documentai
 pdf2image
+PyMuPDF
 opencv-python
 supabase
 python-dotenv
 email-validator
 openai
 numpy
+requests
 

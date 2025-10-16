@@ -47,3 +47,4 @@ echo "6. Run the application: python main.py"
 echo ""
 echo "For more information, see README.md"
 
+

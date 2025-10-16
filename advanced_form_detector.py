@@ -23,6 +23,7 @@ class FormField:
     box: Tuple[float, float, float, float]  # x1, y1, x2, y2 (normalized 0-1)
     confidence: float
     detection_method: str
+    page_number: int = 0  # Which page this field is on (0-indexed)
 
 class AdvancedFormDetector:
     """Multi-strategy form field detector."""
@@ -223,12 +224,15 @@ class AdvancedFormDetector:
                             prop_ref = prop.page_anchor.page_refs[0]
                             if hasattr(prop_ref, 'bounding_poly') and prop_ref.bounding_poly:
                                 box = self._get_bounding_box(prop_ref.bounding_poly)
+                                # Extract page number from page_ref
+                                page_num = prop_ref.page if hasattr(prop_ref, 'page') else 0
                                 if box:
                                     fields.append(FormField(
                                         label=prop.type_ if hasattr(prop, 'type_') else 'unknown',
                                         box=box,
                                         confidence=prop.confidence if hasattr(prop, 'confidence') else 0.7,
-                                        detection_method="form_parser"
+                                        detection_method="form_parser",
+                                        page_number=page_num
                                     ))
             
             logger.info(f"   ✅ Form Parser found {len(fields)} fields")
@@ -276,7 +280,8 @@ class AdvancedFormDetector:
                     label=label,
                     box=norm_box,
                     confidence=box.confidence,
-                    detection_method="custom_box_detection"
+                    detection_method="custom_box_detection",
+                    page_number=0  # Custom box detection only works on single images
                 ))
             
             logger.info(f"   ✅ Custom Box Detection found {len(fields)} fields")

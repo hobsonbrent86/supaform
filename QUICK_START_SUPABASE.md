@@ -210,3 +210,4 @@ pip install -r requirements.txt
 
 **Need Help?** Check `SUPABASE_SETUP.md` for detailed troubleshooting.
 
+
