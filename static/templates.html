@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Library - Supaform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.pending {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1em;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .template-card {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .template-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .template-card .form-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .template-card .form-name {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .coverage-bar {
+            background: #eee;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .coverage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+            transition: width 0.5s ease;
+        }
+
+        .coverage-fill.medium {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .coverage-fill.low {
+            background: linear-gradient(90deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .template-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .badge.enhanced {
+            background: #ffeaa7;
+            color: #d63031;
+        }
+
+        .badge.perfect {
+            background: #55efc4;
+            color: #00b894;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2em;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .detail-item .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .mappings-table {
+            margin-top: 20px;
+        }
+
+        .mappings-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .mappings-table th,
+        .mappings-table td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .mappings-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .mappings-table td {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .scraper-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #eee;
+        }
+
+        .scraper-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .category-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .category-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #333;
+            text-transform: capitalize;
+        }
+
+        .category-progress {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .form-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .form-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: white;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .form-item .status-icon {
+            font-size: 1.2em;
+        }
+
+        .form-item .form-name-text {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Template Library</h1>
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card success">
+                <div class="number" id="stat-total">-</div>
+                <div class="label">Total Templates</div>
+            </div>
+            <div class="stat-card pending">
+                <div class="number" id="stat-coverage">-</div>
+                <div class="label">Avg Coverage</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="stat-fields">-</div>
+                <div class="label">Total Fields</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="number" id="stat-pending">-</div>
+                <div class="label">Pending Forms</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="templates">Templates</button>
+            <button class="tab" data-tab="scraper">Scraper Status</button>
+        </div>
+
+        <div class="tab-content" id="templates-tab">
+            <div class="loading" id="templates-loading">
+                <p>Loading templates...</p>
+            </div>
+            <div class="template-grid" id="template-grid"></div>
+            <div class="empty-state" id="templates-empty" style="display: none;">
+                <h3>No Templates Yet</h3>
+                <p>Run the scraper to build your template library!</p>
+            </div>
+        </div>
+
+        <div class="tab-content" id="scraper-tab" style="display: none;">
+            <div class="loading" id="scraper-loading">
+                <p>Loading scraper status...</p>
+            </div>
+            <div id="scraper-content"></div>
+        </div>
+    </div>
+
+    <!-- Template Detail Modal -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Template Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        let templates = [];
+        let scraperStatus = null;
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.style.display = 'none';
+                });
+                document.getElementById(`${tabName}-tab`).style.display = 'block';
+                
+                if (tabName === 'scraper' && !scraperStatus) {
+                    loadScraperStatus();
+                }
+            });
+        });
+
+        // Load templates on page load
+        async function loadTemplates() {
+            try {
+                const response = await fetch('/api/templates');
+                const data = await response.json();
+                templates = data.templates || [];
+                
+                document.getElementById('templates-loading').style.display = 'none';
+                
+                if (templates.length === 0) {
+                    document.getElementById('templates-empty').style.display = 'block';
+                    return;
+                }
+                
+                renderTemplates();
+                updateStats();
+            } catch (error) {
+                console.error('Error loading templates:', error);
+                document.getElementById('templates-loading').innerHTML = 
+                    '<p style="color: red;">Error loading templates</p>';
+            }
+        }
+
+        function renderTemplates() {
+            const grid = document.getElementById('template-grid');
+            grid.innerHTML = '';
+            
+            templates.forEach(template => {
+                const card = document.createElement('div');
+                card.className = 'template-card';
+                
+                const coverage = template.coverage || 0;
+                let coverageClass = 'low';
+                if (coverage >= 95) coverageClass = '';
+                else if (coverage >= 80) coverageClass = 'medium';
+                
+                card.innerHTML = `
+                    <div onclick="showTemplateDetails('${template.form_id}')" style="cursor: pointer;">
+                        <div class="form-id">${template.form_id.toUpperCase()}</div>
+                        <div class="form-name">${template.form_name}</div>
+                        <div class="coverage-bar">
+                            <div class="coverage-fill ${coverageClass}" style="width: ${coverage}%"></div>
+                        </div>
+                        <div class="template-meta">
+                            <span>${template.mapped_fields}/${template.total_fields} fields</span>
+                            <span>${coverage.toFixed(1)}% coverage</span>
+                        </div>
+                        ${coverage >= 99 ? '<span class="badge perfect">100% Perfect</span>' : ''}
+                        ${template.manually_enhanced ? '<span class="badge enhanced">Enhanced</span>' : ''}
+                    </div>
+                    <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee;">
+                        <a href="/static/template-editor-visual.html?form_id=${template.form_id}" 
+                           onclick="event.stopPropagation()"
+                           style="display: inline-block; padding: 6px 12px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 0.85em; font-weight: 600;">
+                            👁️ Edit with PDF
+                        </a>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function updateStats() {
+            const totalTemplates = templates.length;
+            const avgCoverage = templates.reduce((sum, t) => sum + (t.coverage || 0), 0) / totalTemplates;
+            const totalFields = templates.reduce((sum, t) => sum + (t.total_fields || 0), 0);
+            
+            document.getElementById('stat-total').textContent = totalTemplates;
+            document.getElementById('stat-coverage').textContent = avgCoverage.toFixed(1) + '%';
+            document.getElementById('stat-fields').textContent = totalFields.toLocaleString();
+        }
+
+        async function loadScraperStatus() {
+            document.getElementById('scraper-loading').style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/templates/scraper/status');
+                scraperStatus = await response.json();
+                
+                document.getElementById('scraper-loading').style.display = 'none';
+                document.getElementById('stat-pending').textContent = scraperStatus.pending || 0;
+                
+                renderScraperStatus();
+            } catch (error) {
+                console.error('Error loading scraper status:', error);
+                document.getElementById('scraper-loading').innerHTML = 
+                    '<p style="color: red;">Error loading scraper status</p>';
+            }
+        }
+
+        function renderScraperStatus() {
+            const content = document.getElementById('scraper-content');
+            
+            if (scraperStatus.error) {
+                content.innerHTML = '<div class="empty-state"><h3>Registry Not Found</h3><p>Run the scraper to initialize.</p></div>';
+                return;
+            }
+            
+            let html = '<div class="scraper-section">';
+            html += `<h2>Overall Progress: ${scraperStatus.completed}/${scraperStatus.total} (${scraperStatus.progress_pct.toFixed(1)}%)</h2>`;
+            
+            for (const [category, stats] of Object.entries(scraperStatus.by_category)) {
+                html += `
+                    <div class="category-card">
+                        <div class="category-header">
+                            <div class="category-name">${category.replace('_', ' ')}</div>
+                            <div class="category-progress">
+                                ${stats.completed}/${stats.total} completed
+                            </div>
+                        </div>
+                        <div class="form-list">
+                `;
+                
+                stats.forms.forEach(form => {
+                    let icon = '⏳';
+                    if (form.status === 'completed') icon = '✅';
+                    else if (form.status.includes('failed')) icon = '❌';
+                    
+                    html += `
+                        <div class="form-item">
+                            <span class="status-icon">${icon}</span>
+                            <span class="form-name-text">${form.name}</span>
+                            <span style="color: #999; font-size: 0.85em;">${form.form_id}</span>
+                        </div>
+                    `;
+                });
+                
+                html += '</div></div>';
+            }
+            
+            html += '</div>';
+            content.innerHTML = html;
+        }
+
+        async function showTemplateDetails(formId) {
+            try {
+                const response = await fetch(`/api/templates/${formId}`);
+                const template = await response.json();
+                
+                document.getElementById('modal-title').textContent = 
+                    `${template.form_id.toUpperCase()} - ${template.form_name}`;
+                
+                let html = `
+                    <div style="margin-bottom: 20px;">
+                        <a href="/static/template-editor-visual.html?form_id=${template.form_id}" 
+                           style="display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                            👁️ Edit with PDF View
+                        </a>
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="value">${template.total_fields}</div>
+                            <div class="label">Total Fields</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="value">${template.mapped_fields}</div>
+                            <div class="label">Mapped Fields</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="value">${template.coverage.toFixed(1)}%</div>
+                            <div class="label">Coverage</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="value">${template.version}</div>
+                            <div class="label">Version</div>
+                        </div>
+                    </div>
+                `;
+                
+                if (template.sample_mappings && template.sample_mappings.length > 0) {
+                    html += `
+                        <div class="mappings-table">
+                            <h3>Sample Field Mappings (${template.sample_mappings.length} of ${template.total_mappings})</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>PDF Field</th>
+                                        <th>Profile Field</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    template.sample_mappings.forEach(mapping => {
+                        // Shorten long field names
+                        const pdfField = mapping.pdf_field.length > 60 
+                            ? '...' + mapping.pdf_field.slice(-60)
+                            : mapping.pdf_field;
+                        
+                        html += `
+                            <tr>
+                                <td>${pdfField}</td>
+                                <td>${mapping.profile_field}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += '</tbody></table></div>';
+                }
+                
+                document.getElementById('modal-body').innerHTML = html;
+                document.getElementById('detail-modal').classList.add('active');
+            } catch (error) {
+                console.error('Error loading template details:', error);
+                alert('Error loading template details');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.remove('active');
+        }
+
+        // Close modal on background click
+        document.getElementById('detail-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'detail-modal') {
+                closeModal();
+            }
+        });
+
+        // Load templates on page load
+        loadTemplates();
+    </script>
+</body>
+</html>
+

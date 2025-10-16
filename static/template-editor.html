@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Editor - Supaform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat .label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .filter-bar input {
+            flex: 1;
+        }
+
+        .fields-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .fields-table th,
+        .fields-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .fields-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .fields-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .field-name {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            color: #666;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mapping-input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .mapping-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .mapping-input.mapped {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .status-mapped {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-unmapped {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .field-type {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: #495057;
+        }
+
+        .page-num {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .suggestion {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #fff3cd;
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: #856404;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .suggestion:hover {
+            background: #ffc107;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .save-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #28a745;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: 600;
+        }
+
+        .save-indicator.show {
+            opacity: 1;
+        }
+
+        .profile-field-list {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            width: 300px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            max-height: 600px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .profile-field-list.show {
+            display: block;
+        }
+
+        .profile-field-list h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .profile-field-list .field-category {
+            margin-bottom: 15px;
+        }
+
+        .profile-field-list .category-name {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .profile-field-list .field-option {
+            padding: 5px 10px;
+            background: #f8f9fa;
+            margin: 3px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .profile-field-list .field-option:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .bulk-actions.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✏️ Template Editor</h1>
+            <a href="/static/templates.html" class="back-link">← Back to Library</a>
+        </div>
+
+        <div class="loading" id="loading">
+            <p>Loading template...</p>
+        </div>
+
+        <div id="editor-content" style="display: none;">
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="value" id="stat-total">-</div>
+                    <div class="label">Total Fields</div>
+                </div>
+                <div class="stat">
+                    <div class="value" id="stat-mapped">-</div>
+                    <div class="label">Mapped</div>
+                </div>
+                <div class="stat">
+                    <div class="value" id="stat-unmapped">-</div>
+                    <div class="label">Unmapped</div>
+                </div>
+                <div class="stat">
+                    <div class="value" id="stat-coverage">-%</div>
+                    <div class="label">Coverage</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-success" onclick="saveTemplate()">💾 Save Changes</button>
+                <button class="btn btn-primary" onclick="autoSuggest()">🤖 Auto-Suggest All</button>
+                <button class="btn btn-secondary" onclick="toggleFieldList()">📋 Show Profile Fields</button>
+                <button class="btn btn-secondary" onclick="clearAllMappings()">🗑️ Clear All</button>
+            </div>
+
+            <div class="bulk-actions" id="bulk-actions">
+                <span>🎯 Selected: <strong id="selected-count">0</strong> fields</span>
+                <button class="btn btn-primary" onclick="bulkMap()">Map Selected</button>
+                <button class="btn btn-secondary" onclick="clearSelection()">Clear Selection</button>
+            </div>
+
+            <div class="filter-bar">
+                <select id="filter-status" onchange="filterFields()">
+                    <option value="all">All Fields</option>
+                    <option value="mapped">Mapped Only</option>
+                    <option value="unmapped">Unmapped Only</option>
+                </select>
+                <select id="filter-page" onchange="filterFields()">
+                    <option value="all">All Pages</option>
+                </select>
+                <input type="text" id="filter-search" placeholder="Search field names..." oninput="filterFields()">
+            </div>
+
+            <table class="fields-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;"></th>
+                        <th style="width: 60px;">Page</th>
+                        <th style="width: 30%;">Field Name</th>
+                        <th style="width: 100px;">Type</th>
+                        <th style="width: 30%;">Profile Mapping</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="fields-tbody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Profile Field Reference -->
+    <div class="profile-field-list" id="field-list">
+        <h3>📋 Available Profile Fields</h3>
+        <div class="field-category">
+            <div class="category-name">Applicant</div>
+            <div class="field-option" onclick="copyField('applicant.first_name')">applicant.first_name</div>
+            <div class="field-option" onclick="copyField('applicant.middle_name')">applicant.middle_name</div>
+            <div class="field-option" onclick="copyField('applicant.last_name')">applicant.last_name</div>
+            <div class="field-option" onclick="copyField('applicant.full_name')">applicant.full_name</div>
+            <div class="field-option" onclick="copyField('applicant.date_of_birth')">applicant.date_of_birth</div>
+            <div class="field-option" onclick="copyField('applicant.ssn')">applicant.ssn</div>
+            <div class="field-option" onclick="copyField('applicant.email')">applicant.email</div>
+            <div class="field-option" onclick="copyField('applicant.phone_mobile')">applicant.phone_mobile</div>
+            <div class="field-option" onclick="copyField('applicant.street_address_1')">applicant.street_address_1</div>
+            <div class="field-option" onclick="copyField('applicant.street_address_2')">applicant.street_address_2</div>
+            <div class="field-option" onclick="copyField('applicant.city')">applicant.city</div>
+            <div class="field-option" onclick="copyField('applicant.state')">applicant.state</div>
+            <div class="field-option" onclick="copyField('applicant.zip_code')">applicant.zip_code</div>
+            <div class="field-option" onclick="copyField('applicant.country')">applicant.country</div>
+        </div>
+        <div class="field-category">
+            <div class="category-name">Spouse</div>
+            <div class="field-option" onclick="copyField('spouse.first_name')">spouse.first_name</div>
+            <div class="field-option" onclick="copyField('spouse.last_name')">spouse.last_name</div>
+            <div class="field-option" onclick="copyField('spouse.date_of_birth')">spouse.date_of_birth</div>
+        </div>
+        <div class="field-category">
+            <div class="category-name">Employer</div>
+            <div class="field-option" onclick="copyField('employer.name')">employer.name</div>
+            <div class="field-option" onclick="copyField('employer.address')">employer.address</div>
+            <div class="field-option" onclick="copyField('employer.ein')">employer.ein</div>
+        </div>
+        <div class="field-category">
+            <div class="category-name">Tax</div>
+            <div class="field-option" onclick="copyField('tax.filing_status')">tax.filing_status</div>
+            <div class="field-option" onclick="copyField('tax.dependents')">tax.dependents</div>
+            <div class="field-option" onclick="copyField('tax.allowances')">tax.allowances</div>
+        </div>
+    </div>
+
+    <div class="save-indicator" id="save-indicator">
+        ✅ Changes Saved!
+    </div>
+
+    <script>
+        let template = null;
+        let formId = null;
+        let allFields = [];
+        let selectedFields = new Set();
+
+        // Get form ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        formId = urlParams.get('form_id');
+
+        if (!formId) {
+            alert('No form specified');
+            window.location.href = '/static/templates.html';
+        }
+
+        // Load template
+        async function loadTemplate() {
+            try {
+                const response = await fetch(`/api/templates/${formId}`);
+                const data = await response.json();
+                template = data;
+                
+                // Check if enhanced template format
+                if (!data.fields) {
+                    alert('This template format is not editable. Please recreate with enhanced template creator.');
+                    return;
+                }
+                
+                allFields = data.fields || [];
+                renderFields();
+                updateStats();
+                populatePageFilter();
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('editor-content').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading template:', error);
+                alert('Error loading template: ' + error.message);
+            }
+        }
+
+        function renderFields() {
+            const tbody = document.getElementById('fields-tbody');
+            tbody.innerHTML = '';
+            
+            allFields.forEach((field, index) => {
+                const row = document.createElement('tr');
+                const isMapped = !!field.profile_field;
+                
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" onchange="toggleFieldSelection(${index})" id="check-${index}">
+                    </td>
+                    <td class="page-num">Page ${field.page || '?'}</td>
+                    <td class="field-name" title="${field.acroform_name}">${field.acroform_name}</td>
+                    <td><span class="field-type">${field.field_type || 'unknown'}</span></td>
+                    <td>
+                        <input 
+                            type="text" 
+                            class="mapping-input ${isMapped ? 'mapped' : ''}" 
+                            value="${field.profile_field || ''}"
+                            placeholder="e.g. applicant.first_name"
+                            onchange="updateMapping(${index}, this.value)"
+                            list="profile-fields"
+                        >
+                    </td>
+                    <td>
+                        <span class="status-badge ${isMapped ? 'status-mapped' : 'status-unmapped'}">
+                            ${isMapped ? '✅ Mapped' : '❌ Unmapped'}
+                        </span>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateMapping(index, value) {
+            allFields[index].profile_field = value.trim() || null;
+            updateStats();
+            renderFields();
+        }
+
+        function updateStats() {
+            const total = allFields.length;
+            const mapped = allFields.filter(f => f.profile_field).length;
+            const unmapped = total - mapped;
+            const coverage = total > 0 ? (mapped / total * 100) : 0;
+            
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-mapped').textContent = mapped;
+            document.getElementById('stat-unmapped').textContent = unmapped;
+            document.getElementById('stat-coverage').textContent = coverage.toFixed(1) + '%';
+        }
+
+        function populatePageFilter() {
+            const pages = new Set(allFields.map(f => f.page));
+            const select = document.getElementById('filter-page');
+            
+            pages.forEach(page => {
+                if (page) {
+                    const option = document.createElement('option');
+                    option.value = page;
+                    option.textContent = `Page ${page}`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        function filterFields() {
+            const status = document.getElementById('filter-status').value;
+            const page = document.getElementById('filter-page').value;
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            
+            const rows = document.querySelectorAll('#fields-tbody tr');
+            
+            rows.forEach(row => {
+                let show = true;
+                
+                // Status filter
+                if (status === 'mapped') {
+                    show = show && row.querySelector('.status-mapped');
+                } else if (status === 'unmapped') {
+                    show = show && row.querySelector('.status-unmapped');
+                }
+                
+                // Page filter
+                if (page !== 'all') {
+                    const pageNum = row.querySelector('.page-num').textContent;
+                    show = show && pageNum.includes(page);
+                }
+                
+                // Search filter
+                if (search) {
+                    const fieldName = row.querySelector('.field-name').textContent.toLowerCase();
+                    show = show && fieldName.includes(search);
+                }
+                
+                row.style.display = show ? '' : 'none';
+            });
+        }
+
+        async function saveTemplate() {
+            try {
+                // Calculate updated coverage
+                const mapped = allFields.filter(f => f.profile_field).length;
+                const coverage = (mapped / allFields.length * 100);
+                
+                template.fields = allFields;
+                template.metadata = template.metadata || {};
+                template.metadata.coverage = coverage;
+                template.metadata.mapped_fields = mapped;
+                template.metadata.unmapped_fields = allFields.length - mapped;
+                template.metadata.last_edited = new Date().toISOString();
+                
+                const response = await fetch(`/api/templates/${formId}/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(template)
+                });
+                
+                if (response.ok) {
+                    showSaveIndicator();
+                    updateStats();
+                } else {
+                    alert('Failed to save template');
+                }
+            } catch (error) {
+                console.error('Error saving:', error);
+                alert('Error saving template: ' + error.message);
+            }
+        }
+
+        function showSaveIndicator() {
+            const indicator = document.getElementById('save-indicator');
+            indicator.classList.add('show');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+
+        function toggleFieldList() {
+            const list = document.getElementById('field-list');
+            list.classList.toggle('show');
+        }
+
+        function copyField(fieldName) {
+            navigator.clipboard.writeText(fieldName);
+            alert(`Copied: ${fieldName}`);
+        }
+
+        function autoSuggest() {
+            // Simple auto-suggestion logic
+            allFields.forEach(field => {
+                if (field.profile_field) return; // Skip already mapped
+                
+                const name = field.acroform_name.toLowerCase();
+                
+                if (name.includes('firstname') || name.includes('givenname')) {
+                    field.profile_field = 'applicant.first_name';
+                } else if (name.includes('lastname') || name.includes('familyname') || name.includes('surname')) {
+                    field.profile_field = 'applicant.last_name';
+                } else if (name.includes('middlename')) {
+                    field.profile_field = 'applicant.middle_name';
+                } else if (name.includes('ssn') || name.includes('socialsecurity')) {
+                    field.profile_field = 'applicant.ssn';
+                } else if (name.includes('email')) {
+                    field.profile_field = 'applicant.email';
+                } else if (name.includes('phone') || name.includes('telephone')) {
+                    field.profile_field = 'applicant.phone_mobile';
+                } else if (name.includes('city')) {
+                    field.profile_field = 'applicant.city';
+                } else if (name.includes('state') && !name.includes('country')) {
+                    field.profile_field = 'applicant.state';
+                } else if (name.includes('zip') || name.includes('postal')) {
+                    field.profile_field = 'applicant.zip_code';
+                } else if (name.includes('street') || name.includes('address')) {
+                    field.profile_field = 'applicant.street_address_1';
+                }
+            });
+            
+            renderFields();
+            updateStats();
+            alert('Auto-suggestions applied! Review and save.');
+        }
+
+        function clearAllMappings() {
+            if (confirm('Clear all mappings? This cannot be undone.')) {
+                allFields.forEach(field => {
+                    field.profile_field = null;
+                });
+                renderFields();
+                updateStats();
+            }
+        }
+
+        function toggleFieldSelection(index) {
+            const checkbox = document.getElementById(`check-${index}`);
+            if (checkbox.checked) {
+                selectedFields.add(index);
+            } else {
+                selectedFields.delete(index);
+            }
+            
+            document.getElementById('selected-count').textContent = selectedFields.size;
+            document.getElementById('bulk-actions').classList.toggle('show', selectedFields.size > 0);
+        }
+
+        function bulkMap() {
+            const mapping = prompt('Enter profile field for all selected fields:');
+            if (mapping && mapping.trim()) {
+                selectedFields.forEach(index => {
+                    allFields[index].profile_field = mapping.trim();
+                });
+                clearSelection();
+                renderFields();
+                updateStats();
+            }
+        }
+
+        function clearSelection() {
+            selectedFields.clear();
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('bulk-actions').classList.remove('show');
+        }
+
+        // Load on page load
+        loadTemplate();
+    </script>
+
+    <datalist id="profile-fields">
+        <option value="applicant.first_name">
+        <option value="applicant.middle_name">
+        <option value="applicant.last_name">
+        <option value="applicant.full_name">
+        <option value="applicant.date_of_birth">
+        <option value="applicant.ssn">
+        <option value="applicant.email">
+        <option value="applicant.phone_mobile">
+        <option value="applicant.street_address_1">
+        <option value="applicant.street_address_2">
+        <option value="applicant.city">
+        <option value="applicant.state">
+        <option value="applicant.zip_code">
+        <option value="applicant.country">
+        <option value="spouse.first_name">
+        <option value="spouse.last_name">
+        <option value="employer.name">
+        <option value="employer.ein">
+        <option value="tax.filing_status">
+        <option value="tax.dependents">
+    </datalist>
+</body>
+</html>
+
