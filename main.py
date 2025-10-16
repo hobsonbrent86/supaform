@@ -43,7 +43,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Import database and auth
 from database import db
-from auth import auth_service, get_current_user, get_optional_user
+from auth import auth_service, get_current_user, get_optional_user, get_admin_user, log_admin_action
 from field_mapper import field_mapper, FieldMapping
 from openai_field_mapper import OpenAIFieldMapper
 
@@ -1939,9 +1939,10 @@ async def list_profile_fields():
             {"field_name": "applicant.last_name", "field_type": "text", "category": "applicant"},
         ]
 
-@app.get("/api/templates")
-async def list_templates():
-    """Get list of all available templates"""
+@app.get("/api/admin/templates")
+async def list_templates(admin_user: dict = Depends(get_admin_user)):
+    """Get list of all available templates (Admin only)"""
+    await log_admin_action(admin_user["id"], "list_templates", "template", None)
     try:
         from template_manager import template_manager
         from pathlib import Path
@@ -1982,9 +1983,10 @@ async def list_templates():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/templates/{form_id}")
-async def get_template_details(form_id: str, full: bool = False):
-    """Get detailed information about a specific template"""
+@app.get("/api/admin/templates/{form_id}")
+async def get_template_details(form_id: str, full: bool = False, admin_user: dict = Depends(get_admin_user)):
+    """Get detailed information about a specific template (Admin only)"""
+    await log_admin_action(admin_user["id"], "get_template", "template", form_id)
     try:
         from pathlib import Path
         import json
@@ -2028,9 +2030,10 @@ async def get_template_details(form_id: str, full: bool = False):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/templates/scraper/status")
-async def get_scraper_status():
-    """Get status of form scraper registry"""
+@app.get("/api/admin/scraper/status")
+async def get_scraper_status(admin_user: dict = Depends(get_admin_user)):
+    """Get status of form scraper registry (Admin only)"""
+    await log_admin_action(admin_user["id"], "get_scraper_status", "scraper", None)
     try:
         from pathlib import Path
         import json
@@ -2095,9 +2098,10 @@ async def get_scraper_status():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.post("/api/templates/{form_id}/save")
-async def save_template(form_id: str, template_data: dict):
-    """Save updated template"""
+@app.post("/api/admin/templates/{form_id}/save")
+async def save_template(form_id: str, template_data: dict, admin_user: dict = Depends(get_admin_user)):
+    """Save updated template (Admin only)"""
+    await log_admin_action(admin_user["id"], "save_template", "template", form_id, {"fields_count": len(template_data.get("fields", []))})
     try:
         from pathlib import Path
         import json
@@ -2124,9 +2128,9 @@ async def save_template(form_id: str, template_data: dict):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/pdfs/{form_id}.pdf")
-async def get_pdf(form_id: str):
-    """Serve PDF files for template editing"""
+@app.get("/api/admin/pdfs/{form_id}.pdf")
+async def get_pdf(form_id: str, admin_user: dict = Depends(get_admin_user)):
+    """Serve PDF files for template editing (Admin only)"""
     try:
         from pathlib import Path
         from fastapi.responses import FileResponse

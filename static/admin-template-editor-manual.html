@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Template Editor - Draw Field Boxes</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;
+            background: #1a1a2e;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .instructions {
+            background: #fff3cd;
+            padding: 10px 30px;
+            border-bottom: 2px solid #ffc107;
+            font-size: 0.9em;
+            color: #856404;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            height: calc(100vh - 120px);
+            gap: 0;
+        }
+
+        .pdf-panel {
+            background: #2a2a3e;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .pdf-viewer {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            display: inline-block;
+            position: relative;
+        }
+
+        #canvas-container {
+            position: relative;
+            cursor: crosshair;
+            user-select: none;
+        }
+
+        #pdf-canvas {
+            display: block;
+        }
+
+        .drawn-box {
+            position: absolute;
+            border: 2px solid #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            pointer-events: none;
+        }
+
+        .drawing-box {
+            position: absolute;
+            border: 2px dashed #28a745;
+            background: rgba(40, 167, 69, 0.15);
+            pointer-events: none;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .field-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .field-item {
+            border: 2px solid #eee;
+            border-radius: 8px;
+            padding: 12px;
+            transition: all 0.3s;
+        }
+
+        .field-item.selected {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .field-item .field-name {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .field-item input,
+        .field-item select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .field-search {
+            position: relative;
+        }
+
+        .field-search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .field-search-results.show {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+        }
+
+        .search-result-item:hover {
+            background: #f0f0ff;
+        }
+
+        .search-result-item .field-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .search-result-item .field-category {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .create-new-option {
+            padding: 8px 12px;
+            background: #28a745;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .create-new-option:hover {
+            background: #218838;
+        }
+
+        .field-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .field-label {
+            font-size: 0.75em;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .field-item .coords {
+            font-size: 0.75em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 420px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .page-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .page-controls button {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .help-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.85em;
+            color: #1976d2;
+        }
+
+        .help-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✏️ Manual Field Mapper - Draw Boxes on PDF</h1>
+        <a href="/static/templates.html" style="color: #667eea; text-decoration: none; font-weight: 500;">← Back</a>
+    </div>
+
+    <div class="instructions">
+        <strong>📍 DRAW MODE:</strong> Click and drag on the PDF to draw a box around a field, then map it on the right. 
+        <strong>OR</strong> switch to AUTO mode to see existing AcroForm fields.
+    </div>
+
+    <div class="main-container">
+        <!-- Left: PDF with drawing -->
+        <div class="pdf-panel">
+            <div class="page-controls">
+                <button onclick="previousPage()">← Previous Page</button>
+                <span style="color: white; padding: 0 20px;">Page <span id="current-page">1</span> of <span id="total-pages">1</span></span>
+                <button onclick="nextPage()">Next Page →</button>
+            </div>
+            
+            <div class="pdf-viewer">
+                <div id="canvas-container">
+                    <canvas id="pdf-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Field list -->
+        <div class="sidebar">
+            <h2>Fields</h2>
+            
+            <div class="help-box">
+                <strong>How to use:</strong>
+                1. Click & drag on PDF to draw a box<br>
+                2. New field appears here →<br>
+                3. Type profile field name<br>
+                4. Click "Save Template"
+            </div>
+
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setMode('draw')" id="draw-mode-btn">
+                    ✏️ Draw Mode
+                </button>
+                <button class="mode-btn" onclick="setMode('auto')" id="auto-mode-btn">
+                    🤖 Auto Mode
+                </button>
+            </div>
+
+            <div id="field-list" class="field-list"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-danger" onclick="clearLastBox()">🗑️ Undo Last</button>
+        <button class="btn btn-primary" onclick="clearAllBoxes()">Clear All</button>
+        <button class="btn btn-success" onclick="saveTemplate()">💾 Save Template</button>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const formId = urlParams.get('form_id');
+        
+        let pdfDoc = null;
+        let currentPage = 1;
+        let scale = 1.5;
+        let fields = [];
+        let mode = 'draw'; // 'draw' or 'auto'
+        let availableFields = []; // From database
+        
+        // Drawing state
+        let isDrawing = false;
+        let startX, startY;
+        let currentBox = null;
+
+        // Common field types
+        const fieldTypes = [
+            'text',
+            'checkbox',
+            'radio',
+            'date',
+            'email',
+            'phone',
+            'number',
+            'currency',
+            'ssn',
+            'select',
+            'multiline',
+            'signature',
+            'custom'
+        ];
+
+        // Common categories
+        const categories = [
+            'applicant',
+            'spouse',
+            'child',
+            'employer',
+            'immigration',
+            'tax',
+            'relationship',
+            'address',
+            'contact',
+            'custom'
+        ];
+
+        const canvas = document.getElementById('pdf-canvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvas-container');
+
+        async function loadPDF() {
+            const token = localStorage.getItem('auth_token');
+            const pdfUrl = `/api/admin/pdfs/${formId}.pdf?token=${token}`;
+            pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+            document.getElementById('total-pages').textContent = pdfDoc.numPages;
+            await renderPage(1);
+        }
+
+        async function renderPage(pageNum) {
+            currentPage = pageNum;
+            document.getElementById('current-page').textContent = pageNum;
+            
+            const page = await pdfDoc.getPage(pageNum);
+            const viewport = page.getViewport({ scale: scale });
+            
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            container.style.width = canvas.width + 'px';
+            container.style.height = canvas.height + 'px';
+            
+            await page.render({
+                canvasContext: ctx,
+                viewport: viewport
+            }).promise;
+            
+            redrawBoxes();
+        }
+
+        async function previousPage() {
+            if (currentPage > 1) {
+                await renderPage(currentPage - 1);
+            }
+        }
+
+        async function nextPage() {
+            if (currentPage < pdfDoc.numPages) {
+                await renderPage(currentPage + 1);
+            }
+        }
+
+        function setMode(newMode) {
+            mode = newMode;
+            document.getElementById('draw-mode-btn').classList.toggle('active', mode === 'draw');
+            document.getElementById('auto-mode-btn').classList.toggle('active', mode === 'auto');
+            
+            if (mode === 'auto') {
+                loadAutoFields();
+            } else {
+                container.style.cursor = 'crosshair';
+            }
+        }
+
+        // Drawing logic
+        container.addEventListener('mousedown', (e) => {
+            if (mode !== 'draw') return;
+            
+            isDrawing = true;
+            const rect = container.getBoundingClientRect();
+            startX = e.clientX - rect.left;
+            startY = e.clientY - rect.top;
+            
+            // Create temporary drawing box
+            currentBox = document.createElement('div');
+            currentBox.className = 'drawing-box';
+            currentBox.style.left = startX + 'px';
+            currentBox.style.top = startY + 'px';
+            container.appendChild(currentBox);
+        });
+
+        container.addEventListener('mousemove', (e) => {
+            if (!isDrawing || mode !== 'draw') return;
+            
+            const rect = container.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+            
+            const width = Math.abs(currentX - startX);
+            const height = Math.abs(currentY - startY);
+            const left = Math.min(startX, currentX);
+            const top = Math.min(startY, currentY);
+            
+            currentBox.style.left = left + 'px';
+            currentBox.style.top = top + 'px';
+            currentBox.style.width = width + 'px';
+            currentBox.style.height = height + 'px';
+        });
+
+        container.addEventListener('mouseup', (e) => {
+            if (!isDrawing || mode !== 'draw') return;
+            
+            isDrawing = false;
+            
+            const rect = container.getBoundingClientRect();
+            const endX = e.clientX - rect.left;
+            const endY = e.clientY - rect.top;
+            
+            const width = Math.abs(endX - startX);
+            const height = Math.abs(endY - startY);
+            
+            // Only create field if box is big enough
+            if (width > 10 && height > 10) {
+                const left = Math.min(startX, endX);
+                const top = Math.min(startY, endY);
+                
+                // Convert to PDF coordinates (scaled)
+                const field = {
+                    page: currentPage,
+                    bbox: {
+                        x: left / scale,
+                        y: top / scale,
+                        width: width / scale,
+                        height: height / scale
+                    },
+                    profile_field: '',
+                    field_type: 'text',
+                    manual: true
+                };
+                
+                fields.push(field);
+                renderFields();
+                redrawBoxes();
+            }
+            
+            // Remove drawing box
+            if (currentBox) {
+                currentBox.remove();
+                currentBox = null;
+            }
+        });
+
+        function redrawBoxes() {
+            // Clear existing boxes
+            document.querySelectorAll('.drawn-box').forEach(box => box.remove());
+            
+            // Draw all fields on current page
+            fields.filter(f => f.page === currentPage).forEach((field, index) => {
+                const box = document.createElement('div');
+                box.className = 'drawn-box';
+                box.style.left = (field.bbox.x * scale) + 'px';
+                box.style.top = (field.bbox.y * scale) + 'px';
+                box.style.width = (field.bbox.width * scale) + 'px';
+                box.style.height = (field.bbox.height * scale) + 'px';
+                box.style.borderColor = field.profile_field ? '#28a745' : '#dc3545';
+                container.appendChild(box);
+            });
+        }
+
+        function renderFields() {
+            const list = document.getElementById('field-list');
+            list.innerHTML = '';
+            
+            fields.forEach((field, index) => {
+                const item = document.createElement('div');
+                item.className = 'field-item';
+                
+                // Build field type options
+                const typeOptions = fieldTypes.map(type => 
+                    `<option value="${type}" ${field.type === type ? 'selected' : ''}>${type}</option>`
+                ).join('');
+                
+                // Build category options (extract from profile field if available)
+                const currentCategory = field.profile_field ? field.profile_field.split('.')[0] : '';
+                const categoryOptions = categories.map(cat => 
+                    `<option value="${cat}" ${currentCategory === cat ? 'selected' : ''}>${cat}</option>`
+                ).join('');
+                
+                item.innerHTML = `
+                    <div class="field-name">Field ${index + 1} (Page ${field.page})</div>
+                    
+                    <div class="field-search">
+                        <div class="field-label">Profile Field</div>
+                        <input 
+                            type="text" 
+                            placeholder="Search or type new field name..."
+                            value="${field.profile_field || ''}"
+                            onfocus="showFieldSearch(${index}, this)"
+                            oninput="searchFields(${index}, this.value)"
+                            onblur="setTimeout(() => hideFieldSearch(${index}), 200)"
+                            data-field-index="${index}"
+                            class="field-name-input"
+                        >
+                        <div id="search-results-${index}" class="field-search-results"></div>
+                    </div>
+                    
+                    <div class="field-details">
+                        <div>
+                            <div class="field-label">Type</div>
+                            <select onchange="updateFieldProperty(${index}, 'type', this.value)" id="type-select-${index}">
+                                <option value="">-- Select Type --</option>
+                                ${typeOptions}
+                            </select>
+                            ${field.type === 'custom' ? `
+                                <input 
+                                    type="text" 
+                                    placeholder="Enter custom type..."
+                                    value="${field.custom_type || ''}"
+                                    onchange="updateFieldProperty(${index}, 'custom_type', this.value)"
+                                    style="margin-top: 5px;"
+                                >
+                            ` : ''}
+                        </div>
+                        <div>
+                            <div class="field-label">Category</div>
+                            <input 
+                                type="text" 
+                                list="category-list"
+                                placeholder="Category..."
+                                value="${currentCategory}"
+                                onchange="updateCategory(${index}, this.value)"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="coords">x:${field.bbox.x.toFixed(0)} y:${field.bbox.y.toFixed(0)} w:${field.bbox.width.toFixed(0)} h:${field.bbox.height.toFixed(0)}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function showFieldSearch(index, input) {
+            const results = document.getElementById(`search-results-${index}`);
+            searchFields(index, input.value);
+        }
+
+        function hideFieldSearch(index) {
+            const results = document.getElementById(`search-results-${index}`);
+            results.classList.remove('show');
+        }
+
+        function searchFields(index, query) {
+            const results = document.getElementById(`search-results-${index}`);
+            
+            if (!query) {
+                // Show all fields
+                const matches = availableFields.slice(0, 20); // Limit to 20
+                displaySearchResults(index, matches, query);
+            } else {
+                // Filter by query
+                const matches = availableFields.filter(field => 
+                    field.field_name.toLowerCase().includes(query.toLowerCase()) ||
+                    (field.category && field.category.toLowerCase().includes(query.toLowerCase()))
+                ).slice(0, 20);
+                displaySearchResults(index, matches, query);
+            }
+        }
+
+        function displaySearchResults(index, matches, query) {
+            const results = document.getElementById(`search-results-${index}`);
+            
+            let html = '';
+            
+            // Show matches
+            matches.forEach(field => {
+                html += `
+                    <div class="search-result-item" onclick="selectField(${index}, '${field.field_name}')">
+                        <div class="field-name">${field.field_name}</div>
+                        ${field.category ? `<div class="field-category">${field.category}</div>` : ''}
+                    </div>
+                `;
+            });
+            
+            // Add "Create New" option
+            if (query) {
+                html += `
+                    <div class="create-new-option" onclick="createNewField(${index}, '${query}')">
+                        ➕ Create "${query}"
+                    </div>
+                `;
+            }
+            
+            results.innerHTML = html;
+            results.classList.add('show');
+        }
+
+        function selectField(index, fieldName) {
+            fields[index].profile_field = fieldName;
+            
+            // Also set the type and category from the available field if known
+            const knownField = availableFields.find(f => f.field_name === fieldName);
+            if (knownField) {
+                if (knownField.field_type) fields[index].type = knownField.field_type;
+            }
+            
+            renderFields();
+            redrawBoxes();
+        }
+
+        function createNewField(index, fieldName) {
+            // Add to available fields
+            const newField = {
+                field_name: fieldName,
+                field_type: 'text',
+                category: fieldName.split('.')[0] || 'custom'
+            };
+            availableFields.push(newField);
+            
+            // Select it
+            selectField(index, fieldName);
+            
+            console.log(`✅ Created new field: ${fieldName}`);
+        }
+
+        function updateFieldProperty(index, property, value) {
+            fields[index][property] = value;
+            
+            // If type changed to 'custom', re-render to show custom input
+            if (property === 'type' && value === 'custom') {
+                renderFields();
+            }
+            
+            redrawBoxes();
+        }
+
+        function updateCategory(index, category) {
+            const currentFieldName = fields[index].profile_field || '';
+            const parts = currentFieldName.split('.');
+            if (parts.length > 1) {
+                // Update the category part
+                fields[index].profile_field = `${category}.${parts.slice(1).join('.')}`;
+            } else if (category) {
+                // Add category if there's no field name yet
+                fields[index].profile_field = `${category}.`;
+            }
+            renderFields();
+            redrawBoxes();
+        }
+
+        function clearLastBox() {
+            fields.pop();
+            renderFields();
+            redrawBoxes();
+        }
+
+        function clearAllBoxes() {
+            if (confirm('Clear all drawn boxes?')) {
+                fields = [];
+                renderFields();
+                redrawBoxes();
+            }
+        }
+
+        async function loadAutoFields() {
+            // Load from existing template
+            try {
+                const token = localStorage.getItem('auth_token');
+                const response = await fetch(`/api/admin/templates/${formId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const template = await response.json();
+                if (template.fields) {
+                    fields = template.fields;
+                    renderFields();
+                    redrawBoxes();
+                }
+            } catch (error) {
+                console.error('Error loading auto fields:', error);
+            }
+        }
+
+        async function saveTemplate() {
+            try {
+                const token = localStorage.getItem('auth_token');
+                
+                // Load existing template
+                const response = await fetch(`/api/admin/templates/${formId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const template = await response.json();
+                
+                // Update fields
+                template.fields = fields;
+                template.metadata = template.metadata || {};
+                template.metadata.manually_edited = true;
+                template.metadata.last_edited = new Date().toISOString();
+                
+                // Calculate coverage
+                const mapped = fields.filter(f => f.profile_field).length;
+                template.metadata.coverage = (mapped / fields.length * 100);
+                template.metadata.mapped_fields = mapped;
+                template.total_fields = fields.length;
+                
+                // Save
+                const saveResponse = await fetch(`/api/admin/templates/${formId}/save`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(template)
+                });
+                
+                if (saveResponse.ok) {
+                    alert('✅ Template saved successfully!');
+                } else {
+                    alert('❌ Failed to save template');
+                }
+            } catch (error) {
+                console.error('Error saving:', error);
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        async function loadAvailableFields() {
+            try {
+                // Load all profile fields from the database
+                const response = await fetch('/api/profile-fields');
+                if (response.ok) {
+                    availableFields = await response.json();
+                    console.log(`✅ Loaded ${availableFields.length} available profile fields`);
+                } else {
+                    console.warn('⚠️ Could not load profile fields, using empty list');
+                    availableFields = [];
+                }
+            } catch (error) {
+                console.error('Error loading available fields:', error);
+                availableFields = [];
+            }
+        }
+
+        // Initialize
+        async function init() {
+            await loadAvailableFields();
+            await loadPDF();
+        }
+
+        init();
+    </script>
+    
+    <datalist id="category-list">
+        <option value="applicant">
+        <option value="spouse">
+        <option value="child">
+        <option value="employer">
+        <option value="immigration">
+        <option value="tax">
+        <option value="relationship">
+        <option value="address">
+        <option value="contact">
+        <option value="custom">
+    </datalist>
+</body>
+</html>
+

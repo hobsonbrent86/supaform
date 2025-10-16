@@ -358,3 +358,75 @@ def require_auth(func):
         return await func(*args, **kwargs)
     return wrapper
 
+
+async def get_admin_user(current_user: dict = Depends(get_current_user)) -> dict:
+    """
+    Dependency to require admin role.
+    
+    Usage:
+        @app.get("/admin/something")
+        async def admin_route(admin_user: dict = Depends(get_admin_user)):
+            return {"message": "Admin only"}
+    """
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required"
+        )
+    
+    # Check if user has admin role
+    from database import db
+    try:
+        result = db.execute_query(
+            "SELECT role FROM users WHERE id = %s",
+            (current_user["id"],)
+        )
+        
+        if not result or not result.data:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied: Admin privileges required"
+            )
+        
+        user_role = result.data[0].get("role", "user")
+        
+        if user_role not in ["admin", "superadmin"]:
+            logger.warning(f"Non-admin user {current_user['email']} attempted to access admin endpoint")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied: Admin privileges required"
+            )
+        
+        # Add role to user dict
+        current_user["role"] = user_role
+        return current_user
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error checking admin status: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error verifying admin status"
+        )
+
+
+async def log_admin_action(
+    user_id: str,
+    action: str,
+    resource_type: str = None,
+    resource_id: str = None,
+    details: dict = None
+):
+    """
+    Log admin activity for audit trail
+    """
+    from database import db
+    try:
+        db.execute_query("""
+            SELECT log_admin_activity(%s, %s, %s, %s, %s)
+        """, (user_id, action, resource_type, resource_id, details))
+    except Exception as e:
+        logger.error(f"Error logging admin activity: {str(e)}")
+
+
