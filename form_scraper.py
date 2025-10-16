@@ -107,23 +107,20 @@ class FormScraper:
             return None
     
     def create_template(self, form_data, pdf_path):
-        """Create template using create_template.py"""
+        """Create template using create_template_auto.py (Document AI + manual refinement)"""
         form_id = form_data['form_id']
         form_name = form_data['name']
         version = form_data.get('version', 'current')
         
         try:
-            self.log(f"🔨 Creating template: {form_id}")
+            self.log(f"🤖 Auto-creating template with Document AI: {form_id}")
             
-            # Run create_template.py
+            # Run create_template_auto.py (uses Document AI for field detection)
             cmd = [
                 'python3',
-                'create_template.py',
-                'create',
+                'create_template_auto.py',
                 str(pdf_path),
-                form_id,
-                form_name,
-                version
+                form_id
             ]
             
             result = subprocess.run(
@@ -137,16 +134,25 @@ class FormScraper:
                 # Check template was created
                 template_path = TEMPLATES_DIR / f"{form_id}.json"
                 if template_path.exists():
-                    self.log(f"✅ Template created: {form_id}")
-                    form_data['status'] = 'completed'
+                    # Read template to get stats
+                    with open(template_path, 'r') as f:
+                        template = json.load(f)
+                    
+                    coverage = template.get('metadata', {}).get('coverage', 0)
+                    total_fields = template.get('metadata', {}).get('total_fields', 0)
+                    
+                    self.log(f"✅ Template auto-created: {form_id} ({total_fields} fields, {coverage}% coverage)")
+                    form_data['status'] = 'needs_review'  # Needs manual refinement
                     form_data['completed_at'] = datetime.now().isoformat()
                     form_data['template_path'] = str(template_path)
+                    form_data['auto_coverage'] = coverage
+                    form_data['total_fields'] = total_fields
                     self.stats['templates_created'] += 1
                     return True
                 else:
                     raise FileNotFoundError(f"Template file not created: {template_path}")
             else:
-                raise RuntimeError(f"create_template.py failed: {result.stderr}")
+                raise RuntimeError(f"create_template_auto.py failed: {result.stderr}")
                 
         except Exception as e:
             self.log(f"❌ Template creation failed: {form_id} - {str(e)}")
