@@ -200,6 +200,18 @@ function updateUserDisplay() {
         userEmail.textContent = currentUser.email;
         const initial = currentUser.email[0].toUpperCase();
         userAvatar.textContent = initial;
+        
+        // Show/hide admin features based on role
+        const adminBtn = document.querySelector('a[href="/static/admin.html"]');
+        const templatesBtn = document.querySelector('a[href="/static/templates.html"]');
+        const isAdmin = currentUser.role === 'admin' || currentUser.role === 'superadmin';
+        
+        if (adminBtn) {
+            adminBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        }
+        if (templatesBtn) {
+            templatesBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        }
     }
 }
 

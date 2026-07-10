@@ -440,6 +440,45 @@
     </div>
 
     <script>
+        // Check admin access on page load
+        async function checkAdminAccess() {
+            const authToken = localStorage.getItem('auth_token');
+            if (!authToken) {
+                alert('Admin access required. Please log in.');
+                window.location.href = '/';
+                return false;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Not authenticated');
+                }
+                
+                const data = await response.json();
+                const isAdmin = data.user.role === 'admin' || data.user.role === 'superadmin';
+                
+                if (!isAdmin) {
+                    alert('Admin access required. Your account does not have admin privileges.');
+                    window.location.href = '/';
+                    return false;
+                }
+                
+                return true;
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                alert('Authentication failed. Please log in.');
+                window.location.href = '/';
+                return false;
+            }
+        }
+        
+        // Run check immediately
+        checkAdminAccess();
+        
         let templates = [];
         let scraperStatus = null;
 

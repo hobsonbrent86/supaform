@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Supaform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .admin-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .admin-card.scraper {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .admin-card.templates {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .admin-card.fields {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .admin-card .icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .admin-card h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .admin-card p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .quick-actions {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #eee;
+        }
+
+        .quick-actions h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.danger {
+            background: #dc3545;
+        }
+
+        .action-btn.danger:hover {
+            background: #c82333;
+        }
+
+        .action-btn.success {
+            background: #28a745;
+        }
+
+        .action-btn.success:hover {
+            background: #218838;
+        }
+
+        .terminal {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .terminal.show {
+            display: block;
+        }
+
+        .terminal .command {
+            color: #4ec9b0;
+        }
+
+        .terminal .output {
+            color: #ce9178;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Admin Dashboard</h1>
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+
+        <div class="cards-grid">
+            <a href="/static/admin-templates.html" class="admin-card scraper">
+                <div class="icon">🕷️</div>
+                <h2>Form Scraper</h2>
+                <p>Download popular forms and auto-build templates with Google Vision AI. Status tracking and retry failed downloads.</p>
+            </a>
+
+            <a href="/static/admin-templates.html" class="admin-card templates">
+                <div class="icon">📋</div>
+                <h2>Template Library</h2>
+                <p>View, edit, and manage all form templates. Check coverage stats and enhance mappings for 100% accuracy.</p>
+            </a>
+
+            <a href="/static/profile.html" class="admin-card fields">
+                <div class="icon">🏷️</div>
+                <h2>Field Management</h2>
+                <p>Manage canonical fields, view unmapped discoveries, and add new field aliases for better form detection.</p>
+            </a>
+        </div>
+
+        <div class="quick-actions">
+            <h3>🚀 Quick Actions</h3>
+            <div class="action-buttons">
+                <button class="action-btn success" onclick="runScraper('status')">
+                    📊 Check Scraper Status
+                </button>
+                <button class="action-btn" onclick="runScraper('scrape immigration')">
+                    🛫 Scrape Immigration Forms
+                </button>
+                <button class="action-btn" onclick="runScraper('scrape federal_tax')">
+                    💰 Scrape Tax Forms
+                </button>
+                <button class="action-btn danger" onclick="runScraper('retry-failed')">
+                    🔄 Retry Failed Downloads
+                </button>
+            </div>
+
+            <div class="terminal" id="terminal">
+                <div id="terminal-output"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check admin access on page load
+        async function checkAdminAccess() {
+            const authToken = localStorage.getItem('auth_token');
+            if (!authToken) {
+                alert('Admin access required. Please log in.');
+                window.location.href = '/';
+                return false;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Not authenticated');
+                }
+                
+                const data = await response.json();
+                const isAdmin = data.user.role === 'admin' || data.user.role === 'superadmin';
+                
+                if (!isAdmin) {
+                    alert('Admin access required. Your account does not have admin privileges.');
+                    window.location.href = '/';
+                    return false;
+                }
+                
+                return true;
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                alert('Authentication failed. Please log in.');
+                window.location.href = '/';
+                return false;
+            }
+        }
+        
+        // Run check on page load
+        checkAdminAccess();
+        
+        function runScraper(command) {
+            const terminal = document.getElementById('terminal');
+            const output = document.getElementById('terminal-output');
+            
+            terminal.classList.add('show');
+            output.innerHTML = `
+                <div class="command">$ python form_scraper.py ${command}</div>
+                <div class="output">Running scraper command...</div>
+                <div class="output">Note: This is a server-side operation. Check the browser console for actual API calls.</div>
+                <div class="output" style="margin-top: 10px; color: #4fc3f7;">
+                    💡 Pro tip: For full control, run this command directly in your terminal:
+                    <br><span style="color: #4ec9b0;">python form_scraper.py ${command}</span>
+                </div>
+            `;
+
+            // For actual implementation, you'd call an API endpoint here
+            console.log(`Would run: python form_scraper.py ${command}`);
+            
+            // Show a more helpful message
+            setTimeout(() => {
+                output.innerHTML += `
+                    <div class="output" style="margin-top: 10px; color: #ce9178;">
+                    ⚠️ Scraper must be run from terminal for now.
+                    <br>Future: We'll add API endpoints to run scraper jobs from the admin UI.
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        // Check if user is logged in
+        const authToken = localStorage.getItem('auth_token');
+        if (!authToken) {
+            // Optionally redirect to login or show warning
+            console.log('Not logged in as admin');
+        }
+    </script>
+</body>
+</html>
+

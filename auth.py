@@ -182,19 +182,32 @@ class AuthService:
             token: JWT access token
             
         Returns:
-            User information
+            User information including role from database
         """
         try:
             # Get user from token
             response = self.client.auth.get_user(token)
             
             if response.user:
-                return {
+                user_info = {
                     "id": response.user.id,
                     "email": response.user.email,
                     "user_metadata": response.user.user_metadata,
-                    "created_at": response.user.created_at
+                    "created_at": response.user.created_at,
+                    "role": "user"  # Default role
                 }
+                
+                # Fetch role from database
+                try:
+                    from database import db
+                    result = db.client.table("users").select("role").eq("id", response.user.id).execute()
+                    if result and result.data and len(result.data) > 0:
+                        user_info["role"] = result.data[0].get("role", "user")
+                except Exception as e:
+                    logger.error(f"Error fetching user role: {e}")
+                    # Continue with default role
+                
+                return user_info
             else:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -377,10 +390,7 @@ async def get_admin_user(current_user: dict = Depends(get_current_user)) -> dict
     # Check if user has admin role
     from database import db
     try:
-        result = db.execute_query(
-            "SELECT role FROM users WHERE id = %s",
-            (current_user["id"],)
-        )
+        result = db.client.table("users").select("role").eq("id", current_user["id"]).execute()
         
         if not result or not result.data:
             raise HTTPException(
@@ -423,9 +433,14 @@ async def log_admin_action(
     """
     from database import db
     try:
-        db.execute_query("""
-            SELECT log_admin_activity(%s, %s, %s, %s, %s)
-        """, (user_id, action, resource_type, resource_id, details))
+        # Insert into admin_activity table directly
+        db.client.table("admin_activity").insert({
+            "user_id": user_id,
+            "action": action,
+            "resource_type": resource_type,
+            "resource_id": resource_id,
+            "details": details
+        }).execute()
     except Exception as e:
         logger.error(f"Error logging admin activity: {str(e)}")
 
